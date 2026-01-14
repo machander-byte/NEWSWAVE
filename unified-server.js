@@ -25,7 +25,8 @@ const NETWORK_CONFIG = {
     'http://localhost:5173', // Vite default
     'http://127.0.0.1:5173',
     'https://*.vercel.app', // Vercel deployments
-    'https://newswave-*.vercel.app'
+    'https://newswave-*.vercel.app',
+    'https://newswave.vercel.app' // Specific deployed URL
   ],
   MAX_AGE: 86400, // 24 hours
   CREDENTIALS: true
@@ -335,7 +336,9 @@ app.get("/api/news", async (req, res) => {
 // =======================================
 app.get("/api/andhra", async (req, res) => {
   try {
-    const response = await fetch(`${req.protocol}://${req.get('host')}/api/news`);
+    // Ensure HTTPS in production environments like Vercel
+    const protocol = process.env.VERCEL_ENV === 'production' || req.get('host').includes('vercel.app') ? 'https' : req.protocol;
+    const response = await fetch(`${protocol}://${req.get('host')}/api/news`);
     const allNews = await response.json();
     
     // Filter for Andhra Pradesh news using our helper function
@@ -350,7 +353,8 @@ app.get("/api/andhra", async (req, res) => {
       summary: item.summary || 'Latest news from Andhra Pradesh'
     }));
     
-    res.json(result);
+    // Sanitize image URLs to ensure HTTPS
+    res.json(sanitizeNewsImages(result));
   } catch (err) {
     console.log("Andhra API error:", err);
     // Send fallback static data if RSS feed fails
@@ -366,7 +370,9 @@ app.get("/api/andhra", async (req, res) => {
 
 app.get("/api/telangana", async (req, res) => {
   try {
-    const response = await fetch(`${req.protocol}://${req.get('host')}/api/news`);
+    // Ensure HTTPS in production environments like Vercel
+    const protocol = process.env.VERCEL_ENV === 'production' || req.get('host').includes('vercel.app') ? 'https' : req.protocol;
+    const response = await fetch(`${protocol}://${req.get('host')}/api/news`);
     const allNews = await response.json();
     
     // Filter for Telangana news using our helper function
@@ -381,7 +387,8 @@ app.get("/api/telangana", async (req, res) => {
       summary: item.summary || 'Latest news from Telangana'
     }));
     
-    res.json(result);
+    // Sanitize image URLs to ensure HTTPS
+    res.json(sanitizeNewsImages(result));
   } catch (err) {
     console.log("Telangana API error:", err);
     // Send fallback static data if RSS feed fails
@@ -400,7 +407,9 @@ app.get("/api/telangana", async (req, res) => {
 // =======================================
 app.get("/api/politics", async (req, res) => {
   try {
-    const response = await fetch(`${req.protocol}://${req.get('host')}/api/news`);
+    // Ensure HTTPS in production environments like Vercel
+    const protocol = process.env.VERCEL_ENV === 'production' || req.get('host').includes('vercel.app') ? 'https' : req.protocol;
+    const response = await fetch(`${protocol}://${req.get('host')}/api/news`);
     const allNews = await response.json();
     
     // Filter for political news
@@ -417,17 +426,19 @@ app.get("/api/politics", async (req, res) => {
     
     // Return filtered political news or first 10 if no specific political news found
     const result = politicalNews.length > 0 ? politicalNews.slice(0, 20) : allNews.slice(0, 10);
-    res.json(result);
+    
+    // Sanitize image URLs to ensure HTTPS
+    res.json(sanitizeNewsImages(result));
   } catch (err) {
     console.log("Politics API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "Political News Update 1", summary: "Latest political developments and government policy changes", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Politics+News"},
       {title: "Political News Update 2", summary: "Election updates and political party developments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Politics+News"},
       {title: "Political News Update 3", summary: "Parliament and legislative assembly updates", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Politics+News"},
       {title: "Political News Update 4", summary: "National and state political developments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Politics+News"},
       {title: "Political News Update 5", summary: "Political leader activities and public meetings", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Politics+News"}
-    ]);
+    ]));
   }
 });
 
@@ -437,13 +448,13 @@ app.get("/api/movies", async (req, res) => {
   } catch (err) {
     console.log("Movies API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "Entertainment News Update 1", summary: "Latest movie industry news and film releases", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Movies+News"},
       {title: "Entertainment News Update 2", summary: "Celebrity updates and entertainment industry developments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Movies+News"},
       {title: "Entertainment News Update 3", summary: "Bollywood and Tollywood film updates", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Movies+News"},
       {title: "Entertainment News Update 4", summary: "Box office collections and upcoming movie releases", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Movies+News"},
       {title: "Entertainment News Update 5", summary: "Award shows and entertainment event coverage", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Movies+News"}
-    ]);
+    ]));
   }
 });
 
@@ -453,13 +464,13 @@ app.get("/api/sports", async (req, res) => {
   } catch (err) {
     console.log("Sports API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "Sports News Update 1", summary: "Latest sports news and updates from cricket, football, and other games", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Sports+News"},
       {title: "Sports News Update 2", summary: "Match results and player performance updates", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Sports+News"},
       {title: "Sports News Update 3", summary: "International and domestic tournament updates", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Sports+News"},
       {title: "Sports News Update 4", summary: "Olympics and major sporting events coverage", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Sports+News"},
       {title: "Sports News Update 5", summary: "Athlete achievements and sports development initiatives", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Sports+News"}
-    ]);
+    ]));
   }
 });
 
@@ -469,19 +480,21 @@ app.get("/api/business", async (req, res) => {
   } catch (err) {
     console.log("Business API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "Business News Update 1", summary: "Latest business and economy news covering market trends and investments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Business+News"},
       {title: "Business News Update 2", summary: "Corporate developments and economic policies updates", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Business+News"},
       {title: "Business News Update 3", summary: "Stock market updates and financial sector news", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Business+News"},
       {title: "Business News Update 4", summary: "Industry growth and business opportunities", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Business+News"},
       {title: "Business News Update 5", summary: "Trade and commerce updates from national and international markets", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Business+News"}
-    ]);
+    ]));
   }
 });
 
 app.get("/api/tech", async (req, res) => {
   try {
-    const response = await fetch(`${req.protocol}://${req.get('host')}/api/news`);
+    // Ensure HTTPS in production environments like Vercel
+    const protocol = process.env.VERCEL_ENV === 'production' || req.get('host').includes('vercel.app') ? 'https' : req.protocol;
+    const response = await fetch(`${protocol}://${req.get('host')}/api/news`);
     const allNews = await response.json();
     
     // Filter for tech news
@@ -504,24 +517,28 @@ app.get("/api/tech", async (req, res) => {
     
     // Return filtered tech news or first 10 if no specific tech news found
     const result = techNews.length > 0 ? techNews.slice(0, 20) : allNews.slice(0, 10);
-    res.json(result);
+    
+    // Sanitize image URLs to ensure HTTPS
+    res.json(sanitizeNewsImages(result));
   } catch (err) {
     console.log("Tech API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "Technology News Update 1", summary: "Latest technology and innovation news covering AI, gadgets, and digital trends", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Tech+News"},
       {title: "Technology News Update 2", summary: "Software updates and tech industry developments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Tech+News"},
       {title: "Technology News Update 3", summary: "Gadget launches and product reviews", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Tech+News"},
       {title: "Technology News Update 4", summary: "Cybersecurity updates and digital privacy news", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Tech+News"},
       {title: "Technology News Update 5", summary: "Startups and innovation ecosystem developments", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=Tech+News"}
-    ]);
+    ]));
   }
 });
 
 // API route for Telugu news
 app.get("/api/telugu", async (req, res) => {
   try {
-    const response = await fetch(`${req.protocol}://${req.get('host')}/api/news`);
+    // Ensure HTTPS in production environments like Vercel
+    const protocol = process.env.VERCEL_ENV === 'production' || req.get('host').includes('vercel.app') ? 'https' : req.protocol;
+    const response = await fetch(`${protocol}://${req.get('host')}/api/news`);
     const allNews = await response.json();
     
     // Filter for Telugu/Andhra related news
@@ -550,17 +567,19 @@ app.get("/api/telugu", async (req, res) => {
       // Ensure summary has content
       summary: item.summary || 'Latest regional news'
     }));
-    res.json(result);
+    
+    // Sanitize image URLs to ensure HTTPS
+    res.json(sanitizeNewsImages(result));
   } catch (err) {
     console.log("Telugu API error:", err);
     // Send fallback static data if RSS feed fails
-    res.json([
+    res.json(sanitizeNewsImages([
       {title: "తెలుగు వార్తలు 1", summary: "తెలుగు వార్తల నవీకరణలు", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=తెలుగు+వార్త"},
       {title: "తెలుగు వార్తలు 2", summary: "మరిన్ని తెలుగు వార్తలు", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=తెలుగు+వార్త"},
       {title: "తెలుగు వార్తలు 3", summary: "ఆంధ్ర ప్రదేశ్ నుండి తాజా వార్తలు", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=తెలుగు+వార్త"},
       {title: "తెలుగు వార్తలు 4", summary: "తెలుగు జాతీయ వార్తలు", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=తెలుగు+వార్త"},
       {title: "తెలుగు వార్తలు 5", summary: "హైదరాబాద్ నుండి తాజా వార్తలు", link: "#", pubDate: new Date().toISOString(), source: "News Service", image_url: "https://placehold.co/300x200?text=తెలుగు+వార్త"}
-    ]);
+    ]));
   }
 });
 
